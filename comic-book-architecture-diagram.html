@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Comic Book Audio Narration Architecture</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        h1 { text-align: center; color: #232F3E; }
+        .diagram-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>Comic Book Audio Narration Architecture</h1>
+    <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph "User Interface"
+        A[Mobile/Web App]
+    end
+    
+    subgraph "API Layer"
+        B[Amazon API Gateway]
+        C[AWS Lambda - API Handler]
+    end
+    
+    subgraph "Storage"
+        D[Amazon S3 - Comic Books]
+        E[Amazon S3 - Audio Files]
+        P[Amazon S3 - EPUB3 Transcripts]
+        F[Amazon DynamoDB - Metadata]
+    end
+    
+    subgraph "AI Processing Pipeline"
+        G[AWS Lambda - Image Processor]
+        H[Amazon Rekognition - Text Detection]
+        I[Amazon Textract - Layout Analysis]
+        J[Amazon Bedrock - Content Understanding]
+        K[AWS Step Functions - Orchestration]
+    end
+    
+    subgraph "Audio Generation"
+        L[Amazon Polly - Text-to-Speech]
+        M[AWS Lambda - Audio Processor]
+        O[AWS Lambda - EPUB3 Generator]
+    end
+    
+    subgraph "Content Delivery"
+        N[Amazon CloudFront]
+    end
+    
+    A -->|Upload Comic| B
+    B --> C
+    C -->|Store| D
+    C -->|Trigger| K
+    
+    K -->|Start| G
+    G -->|Extract Pages| D
+    G -->|Detect Text| H
+    G -->|Analyze Layout| I
+    G -->|Understand Context| J
+    
+    J -->|Structured Content| M
+    J -->|Transcript Data| O
+    M -->|Generate Audio| L
+    L -->|Multiple Voices| M
+    M -->|Store| E
+    O -->|Generate EPUB3| P
+    M -->|Save Metadata| F
+    O -->|Link Audio| P
+    
+    A -->|Request Audio| B
+    B --> C
+    C -->|Query| F
+    C -->|Retrieve| E
+    C -->|Retrieve| P
+    N -->|Deliver| A
+    E -.->|Cache| N
+    P -.->|Cache| N
+        </div>
+    </div>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>
